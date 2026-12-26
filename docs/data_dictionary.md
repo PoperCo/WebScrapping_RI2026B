@@ -34,3 +34,38 @@ La paginación y el acceso al sitio se documentan en [Arquitectura](architecture
 - **HTML y DOM.** Los campos observados en las cinco fichas estaban en la respuesta HTTP y coincidieron con el DOM. Están disponibles sin ejecutar JavaScript.
 - **Catálogo y ficha.** El [catálogo](../tests/fixtures/m1/catalogue-page-01.html) muestra `A Light in the ...` en la tarjeta de F1. La ficha muestra el título completo en el encabezado.
 - **Supuestos y posible fallo.** El último enlace de la ruta de navegación es la categoría y las filas de la tabla conservan sus encabezados. El párrafo de descripción sigue al bloque `#product_description`. Si se inserta un contenedor entre ambos, `#product_description + p` podría omitirlo.
+
+## Martin Cusme — Evidencia
+
+### Fichas inspeccionadas
+
+| ID | Ficha | Categoría | Copia local |
+|---|---|---|---|
+| A1 | [Scott Pilgrim's Precious Little Life (Scott Pilgrim #1)](https://books.toscrape.com/catalogue/scott-pilgrims-precious-little-life-scott-pilgrim-1_987/index.html) | Sequential Art | [HTML](../tests/fixtures/m1/integrante-a/scott-pilgrim.html) |
+| A2 | [Our Band Could Be Your Life: Scenes from the American Indie Underground, 1981-1991](https://books.toscrape.com/catalogue/our-band-could-be-your-life-scenes-from-the-american-indie-underground-1981-1991_985/index.html) | Music | [HTML](../tests/fixtures/m1/integrante-a/our-band-could-be-your-life.html) |
+| A3 | [Meditations](https://books.toscrape.com/catalogue/meditations_33/index.html) | Philosophy | [HTML](../tests/fixtures/m1/integrante-a/meditations.html) |
+| A4 | [Matilda](https://books.toscrape.com/catalogue/matilda_32/index.html) | Childrens | [HTML](../tests/fixtures/m1/integrante-a/matilda.html) |
+| A5 | [1,000 Places to See Before You Die](https://books.toscrape.com/catalogue/1000-places-to-see-before-you-die_1/index.html) | Travel | [HTML](../tests/fixtures/m1/integrante-a/places-to-see.html) |
+
+### Campos y selectores
+
+Los XPath que comienzan con `.//tr` se evalúan dentro de `table.table-striped`.
+
+| Campo | Ejemplo observado | Selector o regla |
+|---|---|---|
+| `book_id` | A1 · `3b1c02bac2a429e6` | `.//tr[th[normalize-space()='UPC']]/td` |
+| `title` | A4 · `Matilda` | `.product_main > h1` |
+| `category` | A3 · `Philosophy` | `ul.breadcrumb > li:nth-last-child(2) > a` |
+| `description` | A4 · «Matilda is a little girl who is far too good to be true.» | `#product_description + p` |
+| `price` | A2 · `57.25` | `.//tr[th[normalize-space()='Price (incl. tax)']]/td`, parte numérica |
+| `currency` | A2 · `£` corresponde a `GBP` | Símbolo en la celda del precio con impuestos |
+| `rating` | A1 · `Five` equivale a `5` | Clase `Five` en `.product_main p.star-rating` |
+| `available_stock` | A4 · `1` en `In stock (1 available)` | `.//tr[th[normalize-space()='Availability']]/td` |
+| `number_of_reviews` | A5 · `0` | `.//tr[th[normalize-space()='Number of reviews']]/td` |
+| `image_url` | A5 · `../../media/cache/9e/10/9e106f81f65b293e488718a4f54a6a3f.jpg` | `src` de `#product_gallery img`, resuelto desde la URL de la ficha |
+
+`doc_id` y `source_url` se toman del manifiesto. `scraped_at` se registra en UTC al procesar el HTML.
+
+- **Catálogo y ficha.** La tarjeta de A5 muestra `1,000 Places to See ...` e `In stock`. El atributo `title` del enlace contiene el título completo. La ficha lo repite en el `h1`, muestra una unidad disponible y añade el UPC y el número de reseñas.
+- **HTML y DOM.** Los diez atributos coincidieron en las cinco fichas al comparar el HTML de la respuesta con el DOM inspeccionado en Edge con JavaScript desactivado.
+- **Supuesto y posible fallo.** La categoría ocupa el penúltimo elemento de la ruta de navegación. Si se añade otro elemento antes del título, el selector podría recuperar una etiqueta distinta. El precio también depende de que se conserve el encabezado `Price (incl. tax)`.

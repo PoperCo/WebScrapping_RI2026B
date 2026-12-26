@@ -28,6 +28,16 @@ La exploración abarca la [portada](../tests/fixtures/m1/catalogue-page-01.html)
 
 Las observaciones por atributo y por integrante se registran en el [diccionario de datos](data_dictionary.md).
 
+### Portada y fin del catálogo
+
+Revisé la [portada](../tests/fixtures/m1/catalogue-page-01.html), la [página 49](../tests/fixtures/m1/integrante-a/catalogue-page-49.html) y la [página 50](../tests/fixtures/m1/integrante-a/catalogue-page-50.html). En cada una encontré 20 fichas con `article.product_pod h3 a[href]`.
+
+- **Paginación.** `ul.pager > li.next a[href]` devuelve `catalogue/page-2.html` en la portada y `page-50.html` en la página 49. En la 50 solo aparece `ul.pager > li.previous a[href]`, con `page-49.html`. La ausencia de `li.next` corresponde al fin del recorrido en esta muestra.
+- **Rutas relativas.** En la página 49, `matilda_32/index.html` se resuelve desde la URL del catálogo como `/catalogue/matilda_32/index.html`. Los enlaces a fichas en la portada incluyen el prefijo relativo `catalogue/`.
+- **HTML y DOM.** Los enlaces de las tarjetas y la paginación coincidieron al comparar el HTML recibido por HTTP con el DOM de las copias locales inspeccionado en Edge con JavaScript desactivado.
+- **Supuesto y posible fallo.** Cuando aparece `li.next`, su enlace apunta a otra página. Si el sitio añadiera en la última página un enlace de avance deshabilitado con `href="#"`, el selector lo encontraría y, al resolverlo, volvería a la misma página.
+- **Acceso.** En esta inspección, la consulta a [robots.txt](https://books.toscrape.com/robots.txt) también devolvió HTTP 404. Se aplica la política de solicitudes acordada por el equipo.
+
 ## Indicaciones de acceso
 
 La consulta a [robots.txt](https://books.toscrape.com/robots.txt) devolvió HTTP 404 al intentar acceder a esta en reiteradas ocasiones.
