@@ -170,17 +170,20 @@ class ResultadoRastreo:
         }
 
 
-def descubrir_fichas(documento, url_pagina: str, resultado: ResultadoRastreo) -> None:
+def descubrir_fichas(documento, url_pagina: str, resultado: ResultadoRastreo) -> bool:
     enlaces = ENLACES_FICHAS(documento)
     if not enlaces:
         resultado.registrar_error(url_pagina, "empty_catalogue", "No se encontraron enlaces a fichas.")
-        return
+        return False
     fecha_descubrimiento = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    hay_fichas_validas = False
     for enlace in enlaces:
         url_ficha = validar_url(url_pagina, enlace, RUTA_FICHA)
         if url_ficha is None:
             resultado.enlaces_de_fichas_descartados += 1
-        elif url_ficha in resultado.fichas:
+            continue
+        hay_fichas_validas = True
+        if url_ficha in resultado.fichas:
             resultado.duplicados += 1
         else:
             resultado.fichas[url_ficha] = {
@@ -189,6 +192,12 @@ def descubrir_fichas(documento, url_pagina: str, resultado: ResultadoRastreo) ->
                 "catalogue_url": url_pagina,
                 "discovered_at": fecha_descubrimiento,
             }
+
+    if not hay_fichas_validas:
+        resultado.registrar_error(
+            url_pagina, "no_valid_book_links", "Todos los enlaces a fichas fueron descartados."
+        )
+    return hay_fichas_validas
 
 
 def rastrear(descargar_pagina: Callable[[str], bytes]) -> ResultadoRastreo:
@@ -214,11 +223,11 @@ def rastrear(descargar_pagina: Callable[[str], bytes]) -> ResultadoRastreo:
             resultado.registrar_error(url, "invalid_html", str(error))
             continue
 
-        descubrir_fichas(documento, url, resultado)
+        pagina_valida = descubrir_fichas(documento, url, resultado)
         enlaces_siguientes = ENLACES_SIGUIENTES(documento)
         if len(enlaces_siguientes) > 1:
             resultado.registrar_error(url, "multiple_next_links", "Se encontró más de un enlace siguiente.")
-        if not enlaces_siguientes:
+        if pagina_valida and not enlaces_siguientes:
             resultado.llego_a_la_ultima_pagina = True
 
         for enlace in enlaces_siguientes:
