@@ -22,4 +22,6 @@
 - **Decisiones.** Se guardan los bytes originales y se comprueba su SHA-256 antes de reutilizarlos. Se registra cada intento. Una actualización fallida conserva la copia anterior si todavía es válida.
 - **Pruebas locales.** `python -m pytest -q` pasó 33 pruebas. Las pruebas de M2 usan una ficha guardada y respuestas HTTP simuladas.
 - **Issue.** [#3 M2 Adquisición y almacenamiento de fichas HTML](https://github.com/PoperCo/WebScrapping_RI2026B/issues/3).
+- **Captura verificada.** 1.000 fichas válidas de 1.000 URLs en 1002 intentos, con 2 intentos fallidos recuperados. Se verificaron el tamaño y el SHA-256 de cada HTML. Una reanudación de prueba reutilizó las 1.000 copias sin solicitudes. [Registro](../data/raw/m2/crawl_log.csv) · [Cobertura](../data/raw/m2/coverage.json).
+- **Pull Request.** [#4 M2 Adquisición y almacenamiento de fichas HTML](https://github.com/PoperCo/WebScrapping_RI2026B/pull/4).
 - **Revisión pendiente.** Martin verificará el diff, ejecutará la suite y aportará su caso independiente.
