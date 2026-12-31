@@ -14,3 +14,12 @@
 - **Prueba de David.** Su prueba quedó en `tests/test_pr2_fin_catalogo.py`. Comprueba una página final válida, una página sin fichas y una página con enlaces descartados.
 - **Resultado.** Las 20 pruebas pasaron con `python -m pytest -q`.
 - **Pendiente.** Nueva revisión de David antes de integrar el PR a `main`.
+
+## M2. Adquisición y almacenamiento del HTML
+
+- **Equipo.** David Cuasquer desarrolla M2 y Martin Cusme lo revisa.
+- **Ayuda de la IA.** Le pedí preparar una especificación final a partir del cuaderno, implementar el downloader y comprobar la reanudación, el registro de fallos y la cobertura. También le pedí preparar el Pull Request y autoricé la captura tras coordinarla con Martin.
+- **Decisiones.** Se guardan los bytes originales y se comprueba su SHA-256 antes de reutilizarlos. Se registra cada intento. Una actualización fallida conserva la copia anterior si todavía es válida.
+- **Pruebas locales.** `python -m pytest -q` pasó 33 pruebas. Las pruebas de M2 usan una ficha guardada y respuestas HTTP simuladas.
+- **Issue.** [#3 M2 Adquisición y almacenamiento de fichas HTML](https://github.com/PoperCo/WebScrapping_RI2026B/issues/3).
+- **Revisión pendiente.** Martin verificará el diff, ejecutará la suite y aportará su caso independiente.
