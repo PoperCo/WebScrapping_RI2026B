@@ -46,3 +46,9 @@
 - **Pruebas de David.** Sus tres casos quedaron en `tests/test_revision_m3.py` y ahora pasan.
 - **Resultado de la corrección.** Pasaron las 52 pruebas con `python -m pytest -q`. Al procesar de nuevo la captura local se obtuvieron las mismas 1.000 filas, incluidas las dos fichas sin descripción.
 - **Pendiente.** Solicitar una nueva revisión a David en el PR #6.
+
+## Selección de la muestra de 50 fichas
+
+Se partió de las 1.000 fichas del manifiesto de M1 en orden ascendente por `doc_id`. Se incluyeron las dos fichas cuyo HTML original carece de la sección `Product Description`. De las otras 998, se eligieron 48 sin reemplazo con `random.Random(42).sample(ids_restantes_ordenados, 48)`.
+
+Se ordenaron las 50 seleccionadas por `doc_id`. Las primeras 25 se asignaron a David Cuasquer y las restantes a Martin Cusme, con revisión cruzada. [Muestra fija](../data/gold_standard/sample_50.csv).
