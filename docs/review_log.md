@@ -14,3 +14,18 @@
 - **Prueba de David.** Su prueba quedó en `tests/test_pr2_fin_catalogo.py`. Comprueba una página final válida, una página sin fichas y una página con enlaces descartados.
 - **Resultado.** Las 20 pruebas pasaron con `python -m pytest -q`.
 - **Pendiente.** Nueva revisión de David antes de integrar el PR a `main`.
+
+## M2. Adquisición y almacenamiento del HTML
+
+- **Equipo.** David Cuasquer desarrolla M2 y Martin Cusme lo revisa.
+- **Ayuda de la IA.** Le pedí preparar una especificación final a partir del cuaderno, implementar el downloader y comprobar la reanudación, el registro de fallos y la cobertura. También le pedí preparar el Pull Request y autoricé la captura tras coordinarla con Martin.
+- **Decisiones.** Se guardan los bytes originales y se comprueba su SHA-256 antes de reutilizarlos. Se registra cada intento. Una actualización fallida conserva la copia anterior si todavía es válida.
+- **Pruebas locales.** `python -m pytest -q` pasó 33 pruebas. Las pruebas de M2 usan una ficha guardada y respuestas HTTP simuladas.
+- **Issue.** [#3 M2 Adquisición y almacenamiento de fichas HTML](https://github.com/PoperCo/WebScrapping_RI2026B/issues/3).
+- **Captura verificada.** 1.000 fichas válidas de 1.000 URLs en 1002 intentos, con 2 intentos fallidos recuperados. Se verificaron el tamaño y el SHA-256 de cada HTML. Una reanudación de prueba reutilizó las 1.000 copias sin solicitudes. [Registro](../data/raw/m2/crawl_log.csv) · [Cobertura](../data/raw/m2/coverage.json).
+- **Pull Request.** [#4 M2 Adquisición y almacenamiento de fichas HTML](https://github.com/PoperCo/WebScrapping_RI2026B/pull/4).
+- **Revisión de Martin.** [Pidió cambios](https://github.com/PoperCo/WebScrapping_RI2026B/pull/4#pullrequestreview-6587212206) porque una actualización con HTML truncado reemplazaba una ficha válida. Su caso independiente quedó en `tests/test_revision_m2_html_incompleto.py`.
+- **Ayuda de la IA en la corrección.** Le pedí reproducir el caso de Martin, buscar otros casos de truncamiento y comprobar el efecto sobre los archivos ya guardados. Un corte después del UPC mostró que comprobar solo el título y esa fila era insuficiente.
+- **Corrección.** Se comprueban el título, la fila UPC y el cierre de la plantilla en los bytes originales antes de guardar o reutilizar una ficha. Una actualización incompleta conserva la copia válida y registra el intento como error.
+- **Nueva verificación.** Pasaron 39 pruebas. Una reanudación sin acceso a la red verificó y reutilizó las 1.000 fichas entregadas.
+- **Revisión pendiente.** Martin verificará la corrección en el mismo PR.

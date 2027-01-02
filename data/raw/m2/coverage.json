@@ -1,0 +1,11 @@
+{
+  "unique_urls": 1000,
+  "valid_books": 1000,
+  "coverage": 1.0,
+  "downloaded": 1000,
+  "reused": 0,
+  "failed_books": 0,
+  "unprocessed": 0,
+  "http_attempts": 1002,
+  "stopped_by_rate_limit": false
+}
