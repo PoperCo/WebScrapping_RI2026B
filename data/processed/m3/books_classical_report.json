@@ -1,0 +1,20 @@
+{
+  "fichas_manifiesto": 1000,
+  "fichas_extraidas": 1000,
+  "fichas_omitidas": 0,
+  "fichas_parciales": 2,
+  "nulos_por_campo": {
+    "book_id": 0,
+    "title": 0,
+    "category": 0,
+    "description": 2,
+    "price": 0,
+    "currency": 0,
+    "rating": 0,
+    "available_stock": 0,
+    "number_of_reviews": 0,
+    "image_url": 0
+  },
+  "incidencias": 2,
+  "upc_duplicados": {}
+}
