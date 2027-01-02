@@ -36,3 +36,16 @@ La entrada es `data/raw/m1/urls.csv`. Se guardan los HTML en `data/raw/books/` y
 Repite el mismo comando para reanudar una captura. El programa reutiliza las copias verificadas. Usa `--actualizar` para pedir una copia nueva de las fichas ya guardadas, `--pausa SEGUNDOS` para incrementar la pausa y `--manifiesto` y `--directorio-datos` para trabajar con otra colección.
 
 La CLI devuelve un código distinto de cero si la cobertura queda incompleta, hay fallos terminales o se detiene por limitación. Para ejecutar las pruebas locales, usa `python -m pytest -q`. [Especificación de M2](docs/specifications/m2-downloader.md)
+
+## M3. Extracción clásica
+
+Ejecuta desde la raíz del repositorio con el manifiesto de M1 y la captura de M2 disponibles localmente.
+
+```bash
+python -m src.classical_batch
+python -m pytest -q
+```
+
+El extractor crea [books_classical.csv](data/processed/m3/books_classical.csv) y registra los campos ausentes y los problemas de adquisición en [books_classical_errors.csv](data/processed/m3/books_classical_errors.csv). El [informe](data/processed/m3/books_classical_report.json) resume cuántas fichas se procesaron y si hubo UPC repetidos. La extracción y sus pruebas usan HTML local. Para escribir otra copia de las salidas, usa `--salida` con otra carpeta.
+
+[Especificación de M3](docs/specifications/m3-classical-scraper.md)

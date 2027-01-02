@@ -35,6 +35,7 @@
 - **Equipo.** Martin Cusme prepara M3 y David Cuasquer lo revisa.
 - **Ayuda de la IA.** Le pedimos revisar la consigna, extraer los datos de una ficha y probar el programa con la captura de M2.
 - **Decisiones.** Se busca cada dato por su etiqueta o selector. Los datos ausentes quedan vacíos, las cantidades explícitas de cero se conservan y las filas con campos faltantes siguen en el CSV.
+- **Segunda parte.** El programa lee el manifiesto de M1 y el registro de M2, verifica el tamaño y el SHA-256 de los HTML locales y genera `books_classical.csv`, el CSV de incidencias y el informe de M3.
 - **Pruebas.** `python -m pytest -q` pasó 49 pruebas. Los casos de M3 cubren fichas reales, texto Unicode, campos vacíos, HTML alterado y UPC repetidos.
 - **Resultado.** Se procesaron las 1.000 fichas locales. Dos no tenían descripción. Se conservaron ambas filas y no se encontraron UPC repetidos. [Informe de M3](../data/processed/m3/books_classical_report.json).
 - **Pendiente.** Crear el Issue, abrir el Pull Request y recibir la revisión y las pruebas de David.
