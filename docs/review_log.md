@@ -29,3 +29,12 @@
 - **Corrección.** Se comprueban el título, la fila UPC y el cierre de la plantilla en los bytes originales antes de guardar o reutilizar una ficha. Una actualización incompleta conserva la copia válida y registra el intento como error.
 - **Nueva verificación.** Pasaron 39 pruebas. Una reanudación sin acceso a la red verificó y reutilizó las 1.000 fichas entregadas.
 - **Revisión pendiente.** Martin verificará la corrección en el mismo PR.
+
+## M3. Extracción clásica
+
+- **Equipo.** Martin Cusme prepara M3 y David Cuasquer lo revisa.
+- **Ayuda de la IA.** Le pedimos revisar la consigna, extraer los datos de una ficha y probar el programa con la captura de M2.
+- **Decisiones.** Se busca cada dato por su etiqueta o selector. Los datos ausentes quedan vacíos, las cantidades explícitas de cero se conservan y las filas con campos faltantes siguen en el CSV.
+- **Pruebas.** `python -m pytest -q` pasó 49 pruebas. Los casos de M3 cubren fichas reales, texto Unicode, campos vacíos, HTML alterado y UPC repetidos.
+- **Resultado.** Se procesaron las 1.000 fichas locales. Dos no tenían descripción. Se conservaron ambas filas y no se encontraron UPC repetidos. [Informe de M3](../data/processed/m3/books_classical_report.json).
+- **Pendiente.** Crear el Issue, abrir el Pull Request y recibir la revisión y las pruebas de David.
