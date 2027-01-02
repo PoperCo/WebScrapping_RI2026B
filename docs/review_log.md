@@ -38,4 +38,11 @@
 - **Segunda parte.** El programa lee el manifiesto de M1 y el registro de M2, verifica el tamaño y el SHA-256 de los HTML locales y genera `books_classical.csv`, el CSV de incidencias y el informe de M3.
 - **Pruebas.** `python -m pytest -q` pasó 49 pruebas. Los casos de M3 cubren fichas reales, texto Unicode, campos vacíos, HTML alterado y UPC repetidos.
 - **Resultado.** Se procesaron las 1.000 fichas locales. Dos no tenían descripción. Se conservaron ambas filas y no se encontraron UPC repetidos. [Informe de M3](../data/processed/m3/books_classical_report.json).
-- **Pendiente.** Crear el Issue, abrir el Pull Request y recibir la revisión y las pruebas de David.
+- **Issue.** [#5 M3 Extracción clásica de fichas](https://github.com/PoperCo/WebScrapping_RI2026B/issues/5).
+- **Pull Request.** [#6 M3 Implementación del extractor clásico](https://github.com/PoperCo/WebScrapping_RI2026B/pull/6).
+- **Revisión de David.** [Pidió cambios](https://github.com/PoperCo/WebScrapping_RI2026B/pull/6#pullrequestreview-6588234390). M3 aceptaba una ficha truncada si tenía un registro anterior `ok` y elegía la primera valoración cuando había dos distintas.
+- **Ayuda de la IA en la revisión (David).** Le pedí revisar el PR #6 según la especificación de M3, ejecutar la suite y probar con una ficha local cómo se tratan un HTML truncado registrado antes como válido y dos valoraciones contradictorias. Pasaron las 49 pruebas existentes y fallaron los tres casos adicionales en `fac2f92`.
+- **Corrección.** M3 comprueba el HTML con la validación actual de M2 antes de extraer los datos. Si la copia falla, se omite y se registra el motivo en `adquisicion`. Si hay valoraciones distintas, `rating` queda vacío, se registra el conflicto y se conservan los demás datos de la ficha.
+- **Pruebas de David.** Sus tres casos quedaron en `tests/test_revision_m3.py` y ahora pasan.
+- **Resultado de la corrección.** Pasaron las 52 pruebas con `python -m pytest -q`. Al procesar de nuevo la captura local se obtuvieron las mismas 1.000 filas, incluidas las dos fichas sin descripción.
+- **Pendiente.** Solicitar una nueva revisión a David en el PR #6.

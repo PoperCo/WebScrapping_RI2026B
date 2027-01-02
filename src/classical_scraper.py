@@ -89,13 +89,6 @@ def precio_y_moneda(valor: str | None) -> tuple[Decimal | None, str | None]:
     return precio, moneda
 
 
-def valoracion(clases: list[str]) -> int | None:
-    if not clases:
-        return None
-    valores = {VALORACIONES[clase] for clase in clases[0].split() if clase in VALORACIONES}
-    return next(iter(valores)) if len(valores) == 1 else None
-
-
 def url_absoluta(url_base: str, rutas: list[str]) -> str | None:
     if not rutas or not rutas[0].strip():
         return None
@@ -129,6 +122,12 @@ def extraer_ficha(
         stock = UNIDADES.search(informacion.get("Availability") or "")
         resenas = informacion.get("Number of reviews") or ""
         categorias = CATEGORIA(documento)
+        valoraciones = {
+            VALORACIONES[clase]
+            for clases in ESTRELLAS(documento)
+            for clase in clases.split()
+            if clase in VALORACIONES
+        }
         valores = {
             "book_id": informacion.get("UPC"),
             "title": primer_texto(TITULO(documento)),
@@ -136,7 +135,7 @@ def extraer_ficha(
             "description": primer_texto(DESCRIPCION(documento)),
             "price": precio,
             "currency": moneda,
-            "rating": valoracion(ESTRELLAS(documento)),
+            "rating": next(iter(valoraciones)) if len(valoraciones) == 1 else None,
             "available_stock": int(stock[1]) if stock else None,
             "number_of_reviews": int(resenas) if NUMERO_ENTERO.fullmatch(resenas) else None,
             "image_url": url_absoluta(url_origen, PORTADA(documento)),
@@ -145,6 +144,8 @@ def extraer_ficha(
             campo: MOTIVOS_NULOS.get(campo, "Campo ausente o sin texto.")
             for campo, valor in valores.items() if valor is None
         }
+        if len(valoraciones) > 1:
+            incidencias["rating"] = "La ficha contiene valoraciones contradictorias."
 
     return FichaExtraida(
         {"doc_id": doc_id, **valores, "source_url": url_origen, "scraped_at": fecha},

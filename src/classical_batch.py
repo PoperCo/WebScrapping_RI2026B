@@ -10,7 +10,9 @@ from hashlib import sha256
 from pathlib import Path
 
 from .classical_scraper import CAMPOS_FICHA, COLUMNAS_LIBROS, extraer_ficha
-from .downloader import COLUMNAS_REGISTRO, Ficha, escribir_bytes_atomicos, leer_manifiesto
+from .downloader import (
+    COLUMNAS_REGISTRO, Ficha, error_en_html, escribir_bytes_atomicos, leer_manifiesto,
+)
 
 COLUMNAS_ERRORES = ("doc_id", "source_url", "campo", "error")
 
@@ -45,6 +47,9 @@ def cargar_copia(
             and intento["bytes"] == longitud
             and intento["sha256"] == huella
         ):
+            error = error_en_html(contenido)
+            if error is not None:
+                raise ValueError(error)
             return contenido
     raise ValueError("La copia no coincide con el origen, la ruta, el tamaño o el SHA-256 registrados en M2.")
 

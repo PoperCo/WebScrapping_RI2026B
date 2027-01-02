@@ -10,7 +10,7 @@ Extraer por reglas los diez atributos de cada ficha de Books to Scrape. Se usan 
 
 La función `extraer_ficha(contenido, doc_id, url_origen, *, momento=None)` recibe los bytes del HTML y los datos del manifiesto. Devuelve un resultado con la fila y las incidencias por campo. `momento` permite reproducir una fecha de procesamiento en las pruebas. Cuando se omite, se registra la hora UTC del procesamiento.
 
-El proceso por lotes lee las fichas en orden del manifiesto. Por cada `doc_id` usa una copia cuyo origen, ruta, tamaño y SHA-256 coinciden con un intento `ok` de M2, según el [contrato de adquisición](m2-downloader.md#salidas-e-interfaz-con-m3). Una fila `error` posterior puede coexistir con una copia anterior válida. Si no hay un HTML local verificable, se registra el problema de adquisición y se continúa con las demás fichas.
+El proceso por lotes lee las fichas en orden del manifiesto. Por cada `doc_id` usa una copia cuyo origen, ruta, tamaño y SHA-256 coinciden con un intento `ok` y cuyo HTML supera la validación actual de M2, según el [contrato de adquisición](m2-downloader.md#salidas-e-interfaz-con-m3). Una fila `error` posterior puede coexistir con una copia anterior válida. Si no hay un HTML local verificable o la copia está incompleta, se registra una incidencia de `adquisicion` y se continúa con las demás fichas.
 
 ## Campos del CSV
 
@@ -23,7 +23,7 @@ El proceso por lotes lee las fichas en orden del manifiesto. Por cada `doc_id` u
 | `description` | Texto del párrafo posterior a `#product_description`, con los espacios normalizados. Puede quedar vacío. |
 | `price` | Decimal no negativo, de la fila `Price (incl. tax)`. Se escribe con punto decimal. |
 | `currency` | Código ISO identificado en la misma fila. `£` se registra como `GBP`. |
-| `rating` | Entero de 1 a 5, según la clase `One` a `Five` de `p.star-rating` en `.product_main`. |
+| `rating` | Entero de 1 a 5, según las clases `One` a `Five` de los elementos `p.star-rating` en `.product_main`. Si hay valores distintos, el campo queda vacío y se registra el conflicto. Las repeticiones del mismo valor se aceptan. |
 | `available_stock` | Entero no negativo cuando `Availability` indica una cantidad. `In stock` por sí solo deja el campo vacío. |
 | `number_of_reviews` | Entero no negativo tomado de `Number of reviews`. |
 | `image_url` | URL absoluta HTTP(S) de `#product_gallery img`, resuelta desde la URL de la ficha. |
@@ -45,7 +45,7 @@ M4 usa las mismas columnas y tipos para `books_llm.csv`. M6 puede unir por `doc_
 ## Criterios de aceptación y pruebas
 
 1. El extractor conserva el título completo, el texto Unicode, los UPC como cadenas y el contenido de la descripción. Se prueban enlaces relativos, cambios en el orden de las filas, clases adicionales y etiquetas equivalentes.
-2. Los decimales, las unidades, las reseñas y la valoración respetan los tipos y rangos. Las ausencias, los formatos inválidos y los ceros se comprueban por separado.
+2. Los decimales, las unidades, las reseñas y la valoración respetan los tipos y rangos. Las ausencias, los formatos inválidos, los ceros y las valoraciones contradictorias se comprueban por separado.
 3. El CSV tiene una fila por ficha local verificada y ningún `doc_id` duplicado. Los campos parciales y los UPC repetidos quedan visibles en las salidas.
-4. Las pruebas del lote usan archivos temporales y una ficha guardada. Verifican un intento fallido posterior, un HTML alterado, un documento sin copia y dos fichas con el mismo UPC.
+4. Las pruebas del lote usan archivos temporales y una ficha guardada. Verifican un intento fallido posterior, un HTML alterado, un documento sin copia, dos fichas con el mismo UPC y una copia truncada con un registro anterior `ok`.
 5. La validación con las 1.000 fichas del repositorio se ejecuta sin red. David aporta sus casos independientes durante la revisión.
