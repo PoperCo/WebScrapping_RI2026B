@@ -180,6 +180,86 @@ def test_actualizacion_fallida_conserva_copia_y_registro_originales(entorno):
     assert (datos / filas[0]["html_path"]).read_bytes() == HTML_FICHA
 
 
+def test_actualizacion_truncada_despues_del_upc_conserva_la_copia(entorno):
+    manifiesto, datos, _, _ = entorno
+    descarga.adquirir(manifiesto, datos, respuesta_valida)
+
+    inicio_upc = HTML_FICHA.index(b"<th>UPC</th>")
+    corte = HTML_FICHA.index(b"</tr>", inicio_upc) + len(b"</tr>")
+    truncada = HTML_FICHA[:corte]
+    respuesta = descarga.RespuestaFicha(URL_LIBRO, 200, "text/html", truncada)
+
+    informe = descarga.adquirir(manifiesto, datos, Mock(return_value=respuesta), actualizar=True)
+
+    filas = leer_registro(datos)
+    assert [fila["status"] for fila in filas] == ["ok", "error"]
+    assert "falta el cierre </html>" in filas[-1]["error"]
+    assert informe["valid_books"] == informe["failed_books"] == 1
+    destino = datos / filas[0]["html_path"]
+    assert destino.read_bytes() == HTML_FICHA
+
+
+@pytest.mark.parametrize(("titulo", "encabezado"), [
+    ("", "UPC"),
+    ("Libro", "Product Type"),
+])
+def test_rechaza_html_cerrado_sin_marcadores_minimos(entorno, titulo, encabezado):
+    manifiesto, datos, _, _ = entorno
+    contenido = (
+        '<html><body><article class="product_page">'
+        f'<div class="product_main"><h1>{titulo}</h1></div>'
+        f'<table class="table-striped"><tr><th>{encabezado}</th><td>valor</td></tr></table>'
+        '</article></body></html>'
+    ).encode("utf-8")
+    respuesta = descarga.RespuestaFicha(URL_LIBRO, 200, "text/html", contenido)
+
+    informe = descarga.adquirir(manifiesto, datos, Mock(return_value=respuesta))
+
+    assert informe["valid_books"] == 0
+    fila, = leer_registro(datos)
+    assert fila["status"] == "error" and "estructura de una ficha" in fila["error"]
+    assert not list((datos / "books").iterdir())
+
+
+def test_acepta_ficha_cerrada_sin_datos_opcionales(entorno):
+    manifiesto, datos, _, _ = entorno
+    contenido = (
+        b'<html><body><article class="product_page">'
+        b'<div class="product_main"><h1>Libro</h1></div>'
+        b'<table class="table-striped"><tr><th>UPC</th><td></td></tr></table>'
+        b'</article></body></html>'
+    )
+    respuesta = descarga.RespuestaFicha(URL_LIBRO, 200, "text/html", contenido)
+
+    informe = descarga.adquirir(manifiesto, datos, Mock(return_value=respuesta))
+
+    assert informe["valid_books"] == 1
+    fila, = leer_registro(datos)
+    assert (datos / fila["html_path"]).read_bytes() == contenido
+
+
+def test_reanudacion_reemplaza_html_truncado_registrado_antes_como_valido(entorno):
+    manifiesto, datos, _, _ = entorno
+    descarga.adquirir(manifiesto, datos, respuesta_valida)
+    fila, = leer_registro(datos)
+    ruta = datos / fila["html_path"]
+    truncada = HTML_FICHA.rsplit(b"</html>", 1)[0]
+    ruta.write_bytes(truncada)
+    fila["bytes"] = str(len(truncada))
+    fila["sha256"] = sha256(truncada).hexdigest()
+    with (datos / "m2/crawl_log.csv").open("w", encoding="utf-8", newline="") as archivo:
+        escritor = csv.DictWriter(archivo, fieldnames=descarga.COLUMNAS_REGISTRO)
+        escritor.writeheader()
+        escritor.writerow(fila)
+
+    solicitar = Mock(side_effect=respuesta_valida)
+    informe = descarga.adquirir(manifiesto, datos, solicitar)
+
+    solicitar.assert_called_once_with(URL_LIBRO)
+    assert informe["downloaded"] == 1 and informe["reused"] == 0
+    assert ruta.read_bytes() == HTML_FICHA
+
+
 def test_fallo_de_escritura_se_registra_sin_publicar_html(entorno, monkeypatch):
     manifiesto, datos, _, _ = entorno
     reemplazar = Path.replace

@@ -15,7 +15,7 @@ Antes de hacer solicitudes se valida que el manifiesto tenga las columnas de M1,
 - Se solicitan únicamente fichas HTTPS de Books to Scrape que estén en el manifiesto. Se conservan los parámetros de consulta. Se registran las redirecciones como fallos HTTP y se guarda la URL efectiva cuando se obtuvo respuesta.
 - Se aplica la [política de solicitudes del equipo](../architecture.md#política-de-solicitudes). Se usa una sola ejecución por directorio de datos, solicitudes secuenciales, una pausa mínima de un segundo entre solicitudes y un timeout de 15 segundos. Si corresponde una pausa mayor, se establece con `--pausa`.
 - Se hacen hasta tres reintentos por ficha para errores de conexión o lectura y para HTTP 408, 429, 500, 502, 503 y 504. La espera crece exponencialmente, respeta la pausa acordada y se amplía cuando `Retry-After` indique una espera mayor. Si se repite un HTTP 429 durante la ejecución, se detiene la captura tras registrar el fallo.
-- Solo se guardan fichas con HTTP 200, tipo `text/html` y la estructura de ficha `article.product_page .product_main`. La comprobación es estructural. Los valores de título, UPC, precio y otros campos se procesan después en M3. Se registran los fallos de HTTP, tipo de contenido, estructura y escritura.
+- Solo se guardan fichas con HTTP 200, tipo `text/html` y la estructura mínima observada en Books to Scrape. El `article.product_page` debe contener un `h1` con texto dentro de `.product_main` y una fila de tabla identificada por `UPC`. Los bytes recibidos deben terminar en `</html>`, con espacios finales permitidos. Esta comprobación usa el cierre de la plantilla observado en la captura. La celda del UPC puede estar vacía. M3 extrae los valores de los campos. Se registran los fallos HTTP, de tipo de contenido, de HTML incompleto y de escritura.
 
 ## Salidas e interfaz con M3
 
@@ -41,7 +41,7 @@ Por ejemplo, la primera ficha del manifiesto genera `books/8496bf8dba16cd78cb4e7
 
 ## Reanudación y cobertura
 
-Al reanudar, se verifica ruta, tamaño y hash de cada HTML registrado como exitoso. Una copia válida se reutiliza. Los faltantes, archivos alterados e intentos sin copia válida se vuelven a adquirir. `--actualizar` solicita explícitamente una nueva copia también para fichas que ya eran válidas. Al abrir el registro se conserva lo escrito hasta la última fila completa si una interrupción dejó incompleta la última línea.
+Al reanudar, se verifica la ruta, el tamaño, el hash y la estructura completa de cada HTML registrado como exitoso. Una copia válida se reutiliza. Los faltantes, archivos alterados e intentos sin copia válida se vuelven a adquirir. `--actualizar` solicita explícitamente una nueva copia también para fichas que ya eran válidas. Al abrir el registro se conserva lo escrito hasta la última fila completa si una interrupción dejó incompleta la última línea.
 
 `data/raw/m2/coverage.json` y la salida de la CLI informan la cobertura, calculada como **fichas válidas disponibles / URLs únicas del manifiesto**. También indican cuántas fichas se guardaron, se reutilizaron, fallaron o quedaron pendientes al detenerse. La CLI devuelve un código distinto de cero si quedan fichas sin copia válida o si la ejecución se detuvo o tuvo fallos terminales.
 
@@ -53,7 +53,7 @@ python -m pytest -q
 ## Criterios de aceptación
 
 1. Una respuesta de ficha válida produce un HTML idéntico byte a byte y una fila `ok` con procedencia, tamaño y SHA-256 verificables.
-2. Un error HTTP, una respuesta no HTML, un HTML sin estructura de ficha o un fallo de escritura producen una fila `error`. Los fallos quedan en el registro al reanudar.
+2. Un error HTTP, una respuesta no HTML, un HTML incompleto o sin estructura de ficha y un fallo de escritura producen una fila `error`. Las pruebas incluyen cortes antes del título y después del UPC. Los fallos quedan en el registro al reanudar.
 3. Se prueban timeout, 404, 429 con `Retry-After`, pausas y máximo de reintentos. Un segundo 429 termina la ejecución y deja disponibles los resultados parciales.
-4. Una segunda ejecución reutiliza copias válidas sin consultarlas otra vez. Si una copia está ausente o su hash difiere, vuelve a solicitarla. Una actualización fallida conserva la copia anterior si seguía siendo válida.
+4. Una segunda ejecución reutiliza copias válidas sin consultarlas otra vez. Si una copia está ausente, su hash difiere o su HTML está incompleto, vuelve a solicitarla. Una actualización fallida conserva la copia anterior si seguía siendo válida.
 5. La cobertura coincide con el conteo independiente de copias válidas para las URLs únicas del manifiesto. Las pruebas automáticas usan HTML de prueba y respuestas simuladas. Martin aporta casos independientes durante la revisión del PR.

@@ -24,4 +24,8 @@
 - **Issue.** [#3 M2 Adquisición y almacenamiento de fichas HTML](https://github.com/PoperCo/WebScrapping_RI2026B/issues/3).
 - **Captura verificada.** 1.000 fichas válidas de 1.000 URLs en 1002 intentos, con 2 intentos fallidos recuperados. Se verificaron el tamaño y el SHA-256 de cada HTML. Una reanudación de prueba reutilizó las 1.000 copias sin solicitudes. [Registro](../data/raw/m2/crawl_log.csv) · [Cobertura](../data/raw/m2/coverage.json).
 - **Pull Request.** [#4 M2 Adquisición y almacenamiento de fichas HTML](https://github.com/PoperCo/WebScrapping_RI2026B/pull/4).
-- **Revisión pendiente.** Martin verificará el diff, ejecutará la suite y aportará su caso independiente.
+- **Revisión de Martin.** [Pidió cambios](https://github.com/PoperCo/WebScrapping_RI2026B/pull/4#pullrequestreview-6587212206) porque una actualización con HTML truncado reemplazaba una ficha válida. Su caso independiente quedó en `tests/test_revision_m2_html_incompleto.py`.
+- **Ayuda de la IA en la corrección.** Le pedí reproducir el caso de Martin, buscar otros casos de truncamiento y comprobar el efecto sobre los archivos ya guardados. Un corte después del UPC mostró que comprobar solo el título y esa fila era insuficiente.
+- **Corrección.** Se comprueban el título, la fila UPC y el cierre de la plantilla en los bytes originales antes de guardar o reutilizar una ficha. Una actualización incompleta conserva la copia válida y registra el intento como error.
+- **Nueva verificación.** Pasaron 39 pruebas. Una reanudación sin acceso a la red verificó y reutilizó las 1.000 fichas entregadas.
+- **Revisión pendiente.** Martin verificará la corrección en el mismo PR.

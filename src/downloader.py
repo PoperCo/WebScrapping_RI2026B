@@ -35,7 +35,10 @@ COLUMNAS_REGISTRO = (
 )
 ESTRUCTURA_FICHA = etree.XPath(
     '//article[contains(concat(" ", normalize-space(@class), " "), " product_page ")]'
-    '//*[contains(concat(" ", normalize-space(@class), " "), " product_main ")]'
+    '[.//*[contains(concat(" ", normalize-space(@class), " "), " product_main ")]'
+    '//h1[normalize-space()]]'
+    '[.//table[contains(concat(" ", normalize-space(@class), " "), " table-striped ")]'
+    '//tr[th[normalize-space()="UPC"]]/td]'
 )
 
 
@@ -135,6 +138,19 @@ def cargar_exitos(ruta: Path) -> dict[str, dict[str, str]]:
     return exitos
 
 
+def error_en_html(contenido: bytes) -> str | None:
+    try:
+        documento = html.fromstring(contenido)
+    except (etree.ParserError, ValueError):
+        return "HTML inválido."
+    if not ESTRUCTURA_FICHA(documento):
+        return "El HTML recibido no contiene la estructura de una ficha."
+    # El parser completa etiquetas ausentes. El cierre debe estar en los bytes recibidos.
+    if not contenido.rstrip().lower().endswith(b"</html>"):
+        return "HTML incompleto: falta el cierre </html>."
+    return None
+
+
 def comprobar_copia(directorio: Path, ficha: Ficha, registro: dict[str, str]) -> bool:
     if registro["source_url"] != ficha.source_url or registro["html_path"] != ficha.ruta_html:
         return False
@@ -142,7 +158,11 @@ def comprobar_copia(directorio: Path, ficha: Ficha, registro: dict[str, str]) ->
         contenido = (directorio / ficha.ruta_html).read_bytes()
     except OSError:
         return False
-    return str(len(contenido)) == registro["bytes"] and sha256(contenido).hexdigest() == registro["sha256"]
+    return (
+        str(len(contenido)) == registro["bytes"]
+        and sha256(contenido).hexdigest() == registro["sha256"]
+        and error_en_html(contenido) is None
+    )
 
 
 def escribir_bytes_atomicos(ruta: Path, contenido: bytes) -> None:
@@ -168,13 +188,7 @@ def comprobar_respuesta(ficha: Ficha, respuesta: RespuestaFicha) -> str | None:
         return "La URL efectiva difiere de la ficha solicitada."
     if respuesta.tipo_contenido != "text/html":
         return f"Tipo de contenido inesperado: {respuesta.tipo_contenido}."
-    try:
-        documento = html.fromstring(respuesta.contenido)
-        if ESTRUCTURA_FICHA(documento):
-            return None
-    except (etree.ParserError, ValueError):
-        return "HTML inválido."
-    return "El HTML recibido no contiene la estructura de una ficha."
+    return error_en_html(respuesta.contenido)
 
 
 def guardar_intento(
