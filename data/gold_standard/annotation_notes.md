@@ -17,4 +17,6 @@ En el bloque asignado a Martin, la ficha *Alice in Wonderland (Alice's Adventure
 
 ## Revisión cruzada
 
-Martin verificará las 25 fichas anotadas por David y David verificará las 25 fichas asignadas a Martin. Cada integrante cotejará los diez campos con el HTML original. Si hay un desacuerdo, se registrará el `doc_id`, el campo, el valor observado, la evidencia del HTML y la decisión acordada. La revisión cruzada y el cierre de la versión de referencia siguen pendientes.
+- **Bloque de David.** Se cotejaron con ayuda de IA los diez campos de las 25 fichas anotadas por David con los HTML originales guardados en M2. Coincidieron los 250 campos. No se encontraron desacuerdos ni se cambió el CSV.
+- **Campo vacío comprobado.** La ficha de *The Bridge to Consciousness* (`0ab736fe9d9666fe6804fa81fce0c60401cb3955901ee83c6f2fd3f7665e751b`) no contiene una sección de descripción. Su campo `description` queda vacío.
+- **Pendiente.** Revisión de las 25 fichas de Martin por David contra los HTML originales. Si encuentra un desacuerdo, se registrará el `doc_id`, el campo, la evidencia y la decisión acordada.
