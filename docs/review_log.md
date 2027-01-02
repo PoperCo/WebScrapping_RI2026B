@@ -52,3 +52,9 @@
 Se partió de las 1.000 fichas del manifiesto de M1 en orden ascendente por `doc_id`. Se incluyeron las dos fichas cuyo HTML original carece de la sección `Product Description`. De las otras 998, se eligieron 48 sin reemplazo con `random.Random(42).sample(ids_restantes_ordenados, 48)`.
 
 Se ordenaron las 50 seleccionadas por `doc_id`. Las primeras 25 se asignaron a David Cuasquer y las restantes a Martin Cusme, con revisión cruzada. [Muestra fija](../data/gold_standard/sample_50.csv).
+
+## Gold standard de extracción
+
+- **Ayuda de la IA.** Se pidió verificar el reparto de la muestra y comprobar que cada `doc_id` esté asignado a un solo integrante.
+- **Resultado.** Se conservaron las 25 filas de David y se añadieron las 25 asignadas a Martin. El CSV contiene 50 `doc_id` únicos y coincide con la muestra fija. [CSV de referencia](../data/gold_standard/gold_extraction.csv) · [Notas de anotación](../data/gold_standard/annotation_notes.md).
+- **Pendiente.** Martin revisará las 25 fichas de David y David revisará las 25 de Martin, cotejando los campos con los HTML originales. También queda acordar las reglas de comparación antes de congelar la referencia.
